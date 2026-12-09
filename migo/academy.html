@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>产品学习后台 · MiGo</title><link rel="stylesheet" href="styles.css">
+<style>
+body{display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 10% 80%,#f2e3fc,transparent 60%),radial-gradient(ellipse at 95% 10%,#e0eafb,transparent 58%),#f8f7fb;color:var(--ink)}
+.gate{display:grid;width:min(100%,1040px);grid-template-columns:5fr 3fr;gap:16px}
+.panel{background:var(--glass);border:1px solid var(--hairline);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:var(--blur);min-width:0}
+.intro{padding:34px 40px 56px;background:radial-gradient(ellipse 65% 50% at 30% 90%,#f5dffb,transparent),radial-gradient(ellipse 70% 56% at 90% 84%,#dfebff,transparent),var(--glass)}
+.signature{display:flex;align-items:center;gap:12px;font-size:16px}.signature small{font-size:12px;color:var(--muted)}
+.intro h1{font-size:clamp(36px,3.2vw,44px);font-weight:500;line-height:1.28;margin:52px 0 40px;letter-spacing:-.03em}
+.intro h1 strong{background:linear-gradient(100deg,#d451ba,#9151ef,#4889f8);background-clip:text;color:transparent}
+.team{position:relative;width:100%;margin:auto}.team img{display:block;width:100%;height:auto}
+.hello{position:absolute;right:3%;top:-15%;background:#ffffffbf;border:1px solid white;box-shadow:var(--shadow);border-radius:18px;padding:6px 14px;font-size:13px;animation:hello 5s var(--ease) both}
+.hello:after{content:"";position:absolute;left:16px;bottom:-6px;border-top:6px solid white;border-right:8px solid transparent}
+@keyframes hello{0%,100%{opacity:0;transform:translateY(4px)}12%,83%{opacity:1;transform:none}}
+.gate form{display:flex;flex-direction:column;justify-content:center;margin:0;gap:0;padding:clamp(24px,3vw,40px)}
+form h2{font-size:26px;line-height:1.4;font-weight:500}
+.subtitle{margin:8px 0 24px;font-size:14px;color:var(--muted)}
+.gate label[for="password"]{font-size:12px;font-weight:var(--weight-regular);color:var(--text-subtle)}
+.field{position:relative;margin-top:8px}
+#password{width:100%;height:48px;border-radius:15px;padding:0 48px 0 15px;font-size:16px;background:var(--field-background);border:1px solid var(--line)}
+#password:focus{background:var(--field-focus-background);box-shadow:var(--focus-ring);border-color:var(--purple-light)}
+#password::placeholder{font-size:14px;color:var(--text-subtle)}
+#toggle{position:absolute;right:2px;top:2px;display:grid;place-items:center;width:44px;height:44px;color:var(--muted);background:transparent;border:0;padding:0;box-shadow:none}
+#toggle:hover,.back:hover{color:var(--purple)}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#toggle[aria-pressed=false] path:last-child{display:none}
+#err{color:#a32b50;font-size:13px;margin-top:6px}
+#err:empty{display:none}
+form .primary{display:flex;align-items:center;justify-content:center;margin-top:20px;height:48px;width:100%;font-size:15px;gap:8px}
+.back{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--muted);text-decoration:none;min-height:44px;margin-top:10px}.back svg{width:16px}
+iframe{position:fixed;inset:0;width:100%;height:100%;background:white;border:0}#exit{position:fixed;right:20px;bottom:18px;min-height:44px}
+@media(max-width:840px){
+body{padding:20px 16px}.gate{max-width:420px;display:block;background:var(--glass);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.panel{border:none;box-shadow:none;border-radius:0;backdrop-filter:none}
+.intro{padding:36px 24px 18px;background:radial-gradient(ellipse at 50% 15%,#ece6ff,transparent 76%)}
+.signature,.intro h1,.hello{display:none}.team{width:88%}.gate form{padding:6px 28px 20px;background:transparent}form h2,.subtitle{text-align:center}.subtitle{margin-bottom:20px}
+}
+@media(prefers-reduced-motion:reduce){.hello{animation:none}}
+</style>
+<main class="gate">
+<section class="intro panel"><div class="signature"><span class="migo-wordmark">MiGo</span><small>Clarity from day one</small></div>
+<h1>一起了解 <strong class="migo-wordmark">MiGo</strong><br>如何回答员工的问题</h1>
+<div class="team"><img src="assets/migo-assistant-lineup.webp" alt="MiGo 四位数字员工 M、i、G、o" width="1120" height="308"><span class="hello" aria-hidden="true">hi 我是MiGo</span></div></section>
+<form class="panel" aria-labelledby="title"><h2 id="title">产品学习后台</h2><p class="subtitle">输入查看密码，访问 <span class="migo-wordmark">MiGo</span> 学习资料</p>
+<label for="password">查看密码</label><div class="field"><input id="password" type="password" placeholder="请输入查看密码" autocomplete="current-password" required aria-describedby="err"><button type="button" id="toggle" aria-label="显示密码" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4 4L20 20"/></svg></button></div>
+<p id="err" role="alert"></p><button class="primary" type="submit">验证并进入 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+<a class="back" href="portal.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回门户首页</a></form></main>
+<iframe hidden title="MiGo 产品学习后台"></iframe><button class="primary" id="exit" hidden>退出查看</button>
+<script src="academy-lock.js"></script>
+<script>
+(()=>{
+const form=document.querySelector('form'),frame=document.querySelector('iframe'),field=document.querySelector('input'),exit=document.querySelector('#exit'),error=document.querySelector('#err');
+const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const gate=document.querySelector('.gate'),toggle=document.querySelector('#toggle');
+function reveal(show){field.type=show?'text':'password';toggle.setAttribute('aria-pressed',String(show));toggle.setAttribute('aria-label',show?'隐藏密码':'显示密码')}
+toggle.onclick=()=>reveal(field.type==='password');
+field.oninput=()=>error.textContent='';
+let pages;
+function lock(){reveal(false);pages=null;frame.removeAttribute('srcdoc');frame.hidden=exit.hidden=true;gate.hidden=false;field.value='';error.textContent=''}
+exit.onclick=lock;window.addEventListener('pagehide',lock);
+function openPage(path){frame.srcdoc=pages[path]||pages['/academy']}
+frame.onload=()=>{if(!pages)return;frame.contentDocument.addEventListener('click',ev=>{
+const a=ev.target.closest('a');if(!a)return;const href=a.getAttribute('href')||'';
+if(href.startsWith('#')){ev.preventDefault();frame.contentDocument.getElementById(href.slice(1))?.scrollIntoView();return}
+if(!href.startsWith('/'))return;ev.preventDefault();
+if(href==='/'){lock();location.href='portal.html'}else openPage(href.split('?')[0])
+})};
+form.onsubmit=async e=>{
+ e.preventDefault();error.textContent='';form.querySelector('[type=submit]').disabled=true;
+ try{
+ if(!crypto.subtle)throw Error('secure');
+ const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(field.value),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:decode(payload.s),iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt']);
+ const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(payload.iv)},key,decode(payload.data));
+ pages=JSON.parse(new TextDecoder().decode(bytes));field.value='';gate.hidden=true;frame.hidden=exit.hidden=false;openPage('/academy')
+ }catch(err){error.textContent=err.message==='secure'?'请使用 HTTPS 或本地文件打开。':'查看密码不正确，请重新输入。';field.select()}
+ finally{form.querySelector('[type=submit]').disabled=false}
+};
+})();
+</script></html>

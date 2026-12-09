@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MiGo Onboard 内部员工服务入口。查看入职任务、查制度、问办公流程，或提交工单请负责同事接手。">
+  <title>AI 数字员工服务助手 · MiGo Onboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="ai-assistant.css">
+  <link rel="stylesheet" href="ai-assistant-v3.css">
+  <script src="assets/migo-portrait-rig.js" defer></script>
+  <script src="assets/migo-portrait-motion.js" defer></script>
+  <script src="intro-player.js" defer></script>
+  <script src="ai-assistant-v3.js" defer></script>
+</head>
+<body class="assistant-case assistant-site">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="case-greeting-fill" x1="0" y1="0" x2="0.75" y2="1">
+        <stop stop-color="white" stop-opacity=".88"/>
+        <stop offset=".58" stop-color="white" stop-opacity=".34"/>
+        <stop offset="1" stop-color="white" stop-opacity=".64"/>
+      </linearGradient>
+      <linearGradient id="case-greeting-rim" x1="0" y1="0" x2="0.7" y2="1">
+        <stop stop-color="white" stop-opacity=".96"/>
+        <stop offset=".6" stop-color="white" stop-opacity=".39"/>
+        <stop offset="1" stop-color="white" stop-opacity=".77"/>
+      </linearGradient>
+    </defs>
+    <symbol id="case-greeting-shape" viewBox="0 0 52 40" preserveAspectRatio="none">
+      <path d="M17 1.25h18a15.75 15.75 0 0 1 0 31.5H21c-3.2 0-6.3 2.4-10.3 5.7-1 .8-2.4-.1-2.15-1.34l1.13-6.15A15.75 15.75 0 0 1 17 1.25Z"
+        fill="url(#case-greeting-fill)" stroke="url(#case-greeting-rim)" stroke-width="1.2"/>
+      <path d="M8.3 10.1c2.2-3.6 5.5-5.4 9.7-5.4h8.1"
+        fill="none" stroke="white" stroke-opacity=".55" stroke-width="1.15"/>
+    </symbol>
+  </svg>
+  <template id="case-greeting-template">
+    <span class="case-greeting"><svg viewBox="0 0 52 40" preserveAspectRatio="none" aria-hidden="true"><use href="#case-greeting-shape"/></svg>Hi</span>
+  </template>
+  <header class="case-nav case-shell" id="top">
+    <a class="case-brand" href="#top" aria-label="MiGo，回到首页开场">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="assets/migo-ghost-logo.png">
+        <img src="assets/migo-ghost-logo.gif" width="38" height="38" alt="">
+      </picture>
+      <span class="brand-copy">
+        <span class="migo-wordmark">MiGo</span>
+        <span class="brand-slogan">AI 数字员工服务助手</span>
+      </span>
+    </a>
+    <nav class="case-nav-links" aria-label="页面导航">
+      <a class="case-back" href="portal.html">门户首页 ↗</a>
+      <a class="case-back" href="../index.html#ai-products">返回作品集 <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="case-shell">
+    <section class="case-hero" aria-labelledby="case-title">
+      <div class="case-opening">
+        <div class="case-opening-art intro-art">
+          <img id="case-intro-image" src="assets/migo-assistant-lineup.webp" alt="MiGo 和伙伴们 M、i、G、o" width="1280" height="352" fetchpriority="high">
+          <video id="case-intro-video" class="intro-video" data-src="assets/migo-case-intro-retina.mp4" playsinline preload="none" aria-hidden="true"></video>
+          <canvas id="case-intro-canvas" class="intro-canvas" role="img" aria-label="MiGo 和伙伴们的开场动画" hidden></canvas>
+          <span id="case-intro-wordmark" class="case-intro-wordmark" lang="en" hidden>MiGo</span>
+          <button class="intro-play" id="case-intro-control" type="button" aria-label="播放开场" hidden></button>
+        </div>
+        <button class="case-intro-sound" id="case-intro-sound" type="button" aria-label="开场音效" aria-pressed="true" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5 6 9H3v6h3l5 4z"/>
+            <path class="case-intro-sound-off" d="m16 10 4 4m0-4-4 4"/>
+            <path class="case-intro-sound-on" d="M15.5 9a4.2 4.2 0 0 1 0 6m3-9a8.5 8.5 0 0 1 0 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="case-hero-footer">
+        <div>
+          <h1 id="case-title">有事问 MiGo</h1>
+          <p class="site-hero-description">企业内部的 AI 员工服务助手，帮你查制度、问流程、找办理入口</p>
+        </div>
+        <div class="case-hero-actions">
+          <a class="case-cta" href="assistant.html">访问 MiGo 助手 <span aria-hidden="true">↗</span></a>
+          <a class="case-hero-link" href="#what">什么是 AI 数字员工 <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-rationale site-definition" id="what" aria-labelledby="what-title">
+      <div class="case-section-heading">
+        <h2 id="what-title">什么是 <span>AI 数字员工</span></h2>
+        <p>MiGo 是面向企业内部服务的 AI 数字员工。从查看入职任务到申请权限、办理报销，员工都可以在同一个入口查制度、问流程，了解需要准备什么，再按指引找到办理入口。</p>
+      </div>
+      <div class="site-definition-benefits">
+        <article>
+          <h3>回答有依据</h3>
+          <p>回答会附上引用的制度条款，你可以查看原文，核对规定是否适用于自己的情况。</p>
+        </article>
+        <article>
+          <h3>办事有指引</h3>
+          <p>申请系统权限或办理费用报销时，MiGo 会告诉你要准备哪些材料、到哪里提交。</p>
+        </article>
+        <article>
+          <h3>需要时可转人工</h3>
+          <p>需要同事协助处理时，可以从回答下方转人工。核对事项摘要后，再提交工单。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="case-team-section" id="scenarios" aria-labelledby="scenarios-title">
+      <div class="case-section-heading">
+        <h2 id="scenarios-title">从入职到日常办公</h2>
+        <p>有事先问 MiGo。认识 M 和伙伴们，看看他们怎么帮你处理工作中的不同问题</p>
+      </div>
+      <div class="case-team">
+        <article class="case-role role-product">
+          <div class="case-stage"><button class="case-figure" type="button" data-character="m" aria-label="播放 M 抬眼和敲键盘的动作" disabled></button></div>
+          <div class="case-role-copy">
+            <div class="case-role-top"><span class="case-letter"><span class="migo-wordmark">M</span></span><h3>MiGo · 员工服务助手</h3></div>
+            <p>有事先找 M。找产品文档、功能说明或更新记录时，可以从这里开始。</p>
+            <a href="#try" data-try="product"><span>产品资料去哪里找？</span><span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="case-role role-hr">
+          <div class="case-stage"><button class="case-figure" type="button" data-character="i" aria-label="播放 i 抱着入职手册挥手的动作" disabled></button></div>
+          <div class="case-role-copy">
+            <div class="case-role-top"><span class="case-letter"><span class="migo-wordmark">i</span></span><h3>入职与人事</h3></div>
+            <p>了解入职任务、休假制度和试用期安排，知道该做什么、找谁确认。</p>
+            <a href="#try" data-try="onboarding"><span>我的入职任务在哪里看？</span><span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="case-role role-system">
+          <div class="case-stage"><button class="case-figure" type="button" data-character="g" aria-label="播放 G 轻扶眼镜的动作" disabled></button></div>
+          <div class="case-role-copy">
+            <div class="case-role-top"><span class="case-letter"><span class="migo-wordmark">G</span></span><h3>账号与系统权限</h3></div>
+            <p>需要新账号或系统权限时，先了解要准备什么、由谁审批。</p>
+            <a href="#try" data-try="system"><span>如何申请系统权限？</span><span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="case-role role-office">
+          <div class="case-stage"><button class="case-figure" type="button" data-character="o" aria-label="播放 o 挥手和右眼眨眼的动作" disabled></button></div>
+          <div class="case-role-copy">
+            <div class="case-role-top"><span class="case-letter"><span class="migo-wordmark">o</span></span><h3>行政与费用</h3></div>
+            <p>出差前确认要求，回来后备齐行程单和发票，找到报销入口。</p>
+            <a href="#try" data-try="office"><span>出差打车怎么报销？</span><span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </div>
+
+    </section>
+
+    <section class="case-demo" id="try" aria-labelledby="demo-title">
+      <div class="case-demo-left">
+        <h2 id="demo-title" tabindex="-1">看 MiGo 怎么回答</h2>
+        <p>选一个问题，看看不同角色怎样说明依据和下一步</p>
+        <div class="case-scenarios" aria-label="演示问题">
+          <button type="button" data-scenario="handoff" aria-pressed="true">年假和报销一起问 <span aria-hidden="true">→</span></button>
+          <button type="button" data-scenario="onboarding" aria-pressed="false">我的入职任务在哪里看？ <span aria-hidden="true">→</span></button>
+          <button type="button" data-scenario="hr" aria-pressed="false">试用期可以申请年假吗？ <span aria-hidden="true">→</span></button>
+          <button type="button" data-scenario="system" aria-pressed="false">如何申请系统权限？ <span aria-hidden="true">→</span></button>
+          <button type="button" data-scenario="office" aria-pressed="false">出差打车怎么报销？ <span aria-hidden="true">→</span></button>
+          <button type="button" data-scenario="product" aria-pressed="false">产品资料去哪里找？ <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <div class="case-chat">
+        <header><span><span class="migo-wordmark">MiGo</span> 员工服务助手</span><span class="case-chat-demo-label">示例对话</span></header>
+        <div class="case-transcript" id="case-transcript" aria-label="示例问答" aria-live="polite" tabindex="-1"></div>
+        <noscript><p class="case-demo-note">启用 JavaScript 即可体验示例对话。</p></noscript>
+        <div class="case-demo-note site-demo-footer">
+          <span>需要人工确认时，在 MiGo 助手里选择「转人工」，核对摘要后提交工单。</span>
+          <a class="case-back case-assistant-link" href="assistant.html"><span>访问 MiGo 助手</span> <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="site-management" id="management" aria-labelledby="management-title">
+      <div class="case-section-heading">
+        <h2 id="management-title">给 HR 和管理员</h2>
+        <p>分派入职任务、跟进制度签收，以及查看哪些员工问题需要补充资料</p>
+      </div>
+      <div class="site-management-grid">
+        <article class="site-management-card">
+          <div class="site-workspace-sample">
+            <div class="site-sample-heading"><span>入职任务分派记录</span><span>示例</span></div>
+            <dl class="site-sample-rows">
+              <div><dt>完善员工资料</dt><dd data-status="complete">已完成</dd></div>
+              <div><dt>完成新人培训</dt><dd>待完成</dd></div>
+            </dl>
+          </div>
+          <h3>入职任务有进度</h3>
+          <p>按模板分派入职任务，查看员工完成情况。</p>
+        </article>
+        <article class="site-management-card">
+          <div class="site-workspace-sample">
+            <div class="site-sample-heading"><span>制度签收</span><span>示例</span></div>
+            <dl class="site-sample-rows">
+              <div><dt>员工手册</dt><dd data-status="complete">已签收</dd></div>
+              <div><dt>差旅费用指引</dt><dd>待签收</dd></div>
+            </dl>
+          </div>
+          <h3>制度签收有记录</h3>
+          <p>跟进制度签收情况，确认哪些内容还需要提醒。</p>
+        </article>
+        <article class="site-management-card">
+          <div class="site-workspace-sample">
+            <div class="site-sample-heading"><span>知识缺口诊断</span><span>示例</span></div>
+            <dl class="site-sample-rows">
+              <div><dt>异地入职如何领设备？</dt><dd>依据不足</dd></div>
+              <div><dt>处理建议</dt><dd>补充领用指引</dd></div>
+            </dl>
+          </div>
+          <h3>反复问的问题有地方跟进</h3>
+          <p>从依据不足、反馈和转人工记录中找到缺口。例如，补齐异地设备领用指引，让下一批新人直接找到答案。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="case-rationale site-references" id="references" aria-labelledby="references-title">
+      <div class="case-section-heading"><h2 id="references-title">行业实践</h2></div>
+      <div class="case-benchmarks">
+        <article>
+          <h3>Microsoft 365 Copilot</h3>
+          <p>员工从统一入口查询人事制度或寻求技术支持，系统按问题类型交由对应的 HR 或 IT 助手处理。</p>
+          <a href="https://learn.microsoft.com/en-us/copilot/employee-self-service/maker-journey-declarative-agent">员工自助服务 <span aria-hidden="true">↗</span></a>
+        </article>
+        <article>
+          <h3>Atlassian Rovo</h3>
+          <p>团队可按任务为智能体配置知识来源、指令和工具，让项目助手按权限更新 Jira 事项。</p>
+          <a href="https://support.atlassian.com/rovo/docs/agents/">Rovo Agents <span aria-hidden="true">↗</span></a>
+        </article>
+        <article>
+          <h3>飞书知识问答</h3>
+          <p>飞书基于员工有权访问的消息、文档和知识库回答，并附上参考来源，方便核对原文。</p>
+          <a href="https://www.feishu.cn/hc/zh-CN/articles/961189047591-%E7%9F%A5%E8%AF%86%E9%97%AE%E7%AD%94%E5%AE%89%E5%85%A8%E8%AF%B4%E6%98%8E">知识问答与权限 <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
+    <div class="site-closing">
+      <a class="case-cta" href="assistant.html">访问 MiGo 助手 <span aria-hidden="true">↗</span></a>
+    </div>
+  </main>
+
+  <footer class="case-footer case-shell">
+    <span><span class="migo-wordmark">MiGo</span> Onboard</span>
+  </footer>
+</body>
+</html>

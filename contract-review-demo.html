@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>合同智能审查工作流 · MiFlow Demo</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#F4F5F7; --card:#FFFFFF; --line:#E5E7EB; --line2:#EFF0F3;
+  --ink:#16181D; --ink2:#5B616E; --ink3:#8B909C;
+  --orange:#FF6A00; --orange-soft:#FFF1E6;
+  --high:#D93025; --high-bg:#FDECEA;
+  --mid:#A86200; --mid-bg:#FFF4E2;
+  --miss:#6B46C1; --miss-bg:#F2EDFC;
+  --pass:#137A4A; --pass-bg:#E8F6EE;
+  --shadow:0 1px 2px rgba(16,20,28,.04),0 8px 24px rgba(16,20,28,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px; -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#D8DBE1;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:#C3C7CF}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- header ---------- */
+.top{
+  height:62px; background:#fff; border-bottom:1px solid var(--line);
+  display:flex; align-items:center; gap:14px; padding:0 22px;
+  position:sticky; top:0; z-index:50;
+}
+.logo{
+  width:30px;height:30px;border-radius:9px;
+  background:linear-gradient(140deg,#FF8A3D,#FF5A00 70%);
+  display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px;letter-spacing:-.5px;
+  box-shadow:0 4px 12px rgba(255,106,0,.28);
+}
+.title-wrap h1{font-size:15px;font-weight:700;letter-spacing:.2px}
+.title-wrap p{font-size:11.5px;color:var(--ink3);margin-top:2px}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.pill{
+  font-size:11px;color:var(--ink2);background:#F7F8FA;border:1px solid var(--line);
+  padding:5px 9px;border-radius:20px;display:flex;align-items:center;gap:5px;white-space:nowrap;
+}
+.pill i{width:5px;height:5px;border-radius:50%;background:var(--pass);display:block}
+.pill.orange i{background:var(--orange)}
+
+/* ---------- status bar ---------- */
+.status{
+  display:flex; align-items:center; gap:10px; padding:12px 22px; flex-wrap:wrap;
+}
+.verdict{
+  display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);
+  border-radius:12px;padding:9px 14px;box-shadow:var(--shadow);
+}
+.verdict .k{font-size:11px;color:var(--ink3)}
+.verdict .v{font-size:13px;font-weight:700}
+.counts{display:flex;gap:8px;flex-wrap:wrap}
+.count{
+  background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 12px;min-width:74px;
+}
+.count b{display:block;font-size:17px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.count span{font-size:11px;color:var(--ink3)}
+.count.high b{color:var(--high)} .count.mid b{color:var(--mid)}
+.count.miss b{color:var(--miss)} .count.pass b{color:var(--pass)}
+.status-note{margin-left:auto;font-size:11px;color:var(--ink3);display:flex;align-items:center;gap:6px}
+
+/* ---------- layout ---------- */
+.wrap{
+  display:grid; grid-template-columns:286px minmax(380px,1fr) 396px;
+  gap:14px; padding:0 22px 84px; align-items:start;
+}
+.col{display:flex;flex-direction:column;gap:12px;height:calc(100vh - 194px)}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;
+}
+.card-h{
+  padding:12px 14px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:700;color:var(--ink);letter-spacing:.2px;background:#FCFCFD;
+}
+.card-h .sub{margin-left:auto;font-weight:400;font-size:11px;color:var(--ink3)}
+.scroll{overflow-y:auto;flex:1;min-height:0}
+
+/* ---------- left: workflow ---------- */
+.pipeline{padding:6px 14px 14px}
+.step{position:relative;padding:10px 0 10px 34px;display:flex;flex-direction:column;gap:3px}
+.step::before{
+  content:'';position:absolute;left:11px;top:30px;bottom:-6px;width:1px;background:var(--line);
+}
+.step:last-child::before{display:none}
+.dot{
+  position:absolute;left:0;top:12px;width:24px;height:24px;border-radius:50%;
+  background:#F2F3F6;border:1px solid var(--line);display:grid;place-items:center;
+  font-size:11px;font-weight:700;color:var(--ink3);
+}
+.step[data-st="running"] .dot{background:var(--orange-soft);border-color:#FFD2B0;color:var(--orange)}
+.step[data-st="done"] .dot{background:#E8F6EE;border-color:#BFE6D2;color:var(--pass)}
+.step[data-st="running"] .dot::after{
+  content:'';position:absolute;inset:-4px;border-radius:50%;
+  border:2px solid rgba(255,106,0,.22);animation:pulse 1.4s ease-out infinite;
+}
+@keyframes pulse{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.step-name{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.step-desc{font-size:11px;color:var(--ink3);line-height:1.5}
+.step-tag{
+  font-size:9.5px;padding:1px 5px;border-radius:4px;background:var(--orange-soft);color:#B24A00;font-weight:600;
+}
+.step-st{margin-top:4px;font-size:10.5px;color:var(--ink3);display:flex;gap:5px;align-items:center}
+.step-st span{background:#F5F6F8;padding:1px 6px;border-radius:4px}
+
+/* model routing */
+.route{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.ro-row{display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.5}
+.ro-k{color:var(--ink3);width:58px;flex:none}
+.ro-v{color:var(--ink2)}
+.ro-v em{font-style:normal;color:var(--ink);font-weight:600}
+
+/* ---------- middle: contract ---------- */
+.doc{display:flex;flex-direction:column}
+.doc-meta{
+  padding:12px 16px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:10px;background:#FCFCFD;
+}
+.file-ic{
+  width:28px;height:34px;border-radius:6px;background:#F1F3F7;display:grid;place-items:center;
+  font-size:9px;font-weight:700;color:#7B8191;border:1px solid var(--line);
+}
+.doc-meta .n{font-size:12.5px;font-weight:600}
+.doc-meta .m{font-size:10.5px;color:var(--ink3);margin-top:2px}
+.doc-toolbar{margin-left:auto;display:flex;gap:6px}
+.mini-btn{
+  font-size:10.5px;border:1px solid var(--line);border-radius:7px;padding:4px 9px;color:var(--ink2);background:#fff;
+}
+.mini-btn:hover{border-color:#D4D8DF;background:#FAFBFC}
+.doc-body{padding:22px 26px 40px;font-size:12.5px;line-height:2;color:#2A2E38}
+.parties{
+  display:flex;gap:12px;margin-bottom:18px;padding:10px 12px;background:#FAFBFC;border:1px dashed var(--line);border-radius:10px;
+}
+.party{flex:1;font-size:10.5px;line-height:1.7;color:var(--ink3)}
+.party b{display:block;color:var(--ink);font-size:11.5px;margin-bottom:1px;font-weight:600}
+.doc-title{text-align:center;font-size:15px;font-weight:700;margin:2px 0 6px;letter-spacing:1px}
+.doc-sub{text-align:center;font-size:10.5px;color:var(--ink3);margin-bottom:20px}
+.cl-head{font-size:12.5px;font-weight:700;margin:18px 0 6px;color:var(--ink)}
+.cl{
+  position:relative;padding:2px 6px;margin-left:-6px;border-radius:6px;transition:background .25s, box-shadow .25s;
+}
+.cl .no{color:var(--ink3);font-variant-numeric:tabular-nums;margin-right:6px;font-size:11.5px}
+.cl.hl{background:#FFF6E5;box-shadow:inset 2px 0 0 var(--orange)}
+.cl.hl-strong{background:#FDECEA;box-shadow:inset 2px 0 0 var(--high)}
+.doc-note{
+  margin-top:26px;padding-top:14px;border-top:1px dashed var(--line);
+  font-size:10.5px;color:var(--ink3);line-height:1.8;
+}
+
+/* ---------- right: results ---------- */
+.res-head{
+  display:flex;align-items:center;gap:8px;padding:10px 14px;background:#FCFCFD;border-bottom:1px solid var(--line2);
+  position:sticky;top:0;z-index:5;
+}
+.res-head .idx{
+  width:20px;height:20px;border-radius:6px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;
+  display:grid;place-items:center;flex:none;
+}
+.res-head h3{font-size:12.5px;font-weight:700}
+.res-head .cnt{margin-left:auto;font-size:10.5px;color:var(--ink3)}
+.res-group{padding:0 12px 4px}
+.res-group .g-title{
+  font-size:10.5px;color:var(--ink3);padding:11px 2px 8px;display:flex;align-items:center;gap:6px;
+}
+.res-group .g-title::after{content:'';flex:1;height:1px;background:var(--line2)}
+
+.risk{
+  border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-bottom:9px;background:#fff;
+  opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;
+}
+.risk.in{opacity:1;transform:none}
+.risk{border-left-width:3px}
+.risk.high{border-left-color:var(--high);background:linear-gradient(180deg,#FFFAFA,#fff 46%)}
+.risk.mid{border-left-color:#E2A33C}
+.risk.miss{border-left-color:var(--miss);background:linear-gradient(180deg,#FCFAFF,#fff 46%)}
+.risk.low{border-left-color:#8FA1BC}
+.risk.pass{border-left-color:var(--pass);background:linear-gradient(180deg,#FBFEFC,#fff 46%)}
+.risk-h{display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap}
+.tag{font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.tag.high{background:var(--high-bg);color:var(--high)}
+.tag.mid{background:var(--mid-bg);color:var(--mid)}
+.tag.miss{background:var(--miss-bg);color:var(--miss)}
+.tag.low{background:#EDF1F7;color:#5A6B85}
+.tag.pass{background:var(--pass-bg);color:var(--pass)}
+.clause-ref{font-size:10px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.conf{margin-left:auto;font-size:9.5px;color:#A9AEBA;font-variant-numeric:tabular-nums}
+.risk-t{font-size:12px;font-weight:600;line-height:1.55;margin-bottom:5px}
+.risk-q{
+  font-size:10.5px;color:#7A808D;line-height:1.6;background:#F8F9FB;border-radius:6px;padding:6px 8px;margin-bottom:6px;
+  border-left:2px solid #E7E9EE;
+}
+.risk-f{font-size:10.5px;line-height:1.65;color:#4C525E;margin-bottom:3px}
+.risk-f b{font-weight:600;color:#2C313B}
+.risk-f.fix{color:#1F5C3C}
+.risk-f.fix b{color:#137A4A}
+.risk-fix-text{background:#F3FAF6;border-radius:6px;padding:5px 8px;margin-top:3px;font-size:10.5px;line-height:1.65;color:#1F5C3C}
+.risk-foot{display:flex;gap:6px;margin-top:8px;align-items:center}
+.act{font-size:10px;color:var(--ink3);border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:#fff}
+.act:hover{color:var(--orange);border-color:#FFD2B0;background:var(--orange-soft)}
+.act.done{color:var(--pass);border-color:#BFE6D2;background:var(--pass-bg)}
+.human-flag{margin-left:auto;font-size:9.5px;color:#A86200;background:var(--mid-bg);padding:2px 6px;border-radius:4px;font-weight:600}
+
+.empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;
+  color:var(--ink3);font-size:11.5px;padding:40px 20px;text-align:center;
+}
+.empty .circ{
+  width:52px;height:52px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);
+  display:grid;place-items:center;font-size:18px;color:#C4C8D1;
+}
+
+/* ---------- bottom bar ---------- */
+.bottom{
+  position:fixed;left:0;right:0;bottom:0;height:62px;background:rgba(255,255,255,.92);
+  backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;align-items:center;
+  padding:0 22px;gap:12px;z-index:40;
+}
+.b-note{font-size:11px;color:var(--ink3)}
+.b-note b{color:var(--mid);font-weight:600}
+.b-right{margin-left:auto;display:flex;gap:9px}
+.btn{
+  height:36px;padding:0 18px;border-radius:9px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px;
+  transition:transform .15s,box-shadow .2s,background .2s;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--orange);color:#fff;box-shadow:0 4px 14px rgba(255,106,0,.28)}
+.btn-primary:hover{background:#F05F00;box-shadow:0 6px 18px rgba(255,106,0,.34)}
+.btn-primary:disabled{background:#F0D9C8;color:#fff;box-shadow:none;cursor:not-allowed}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink2)}
+.btn-ghost:hover{border-color:#D4D8DF;background:#FAFBFC}
+
+/* ---------- modal ---------- */
+.mask{
+  position:fixed;inset:0;background:rgba(17,20,26,.42);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;z-index:90;padding:24px;
+}
+.mask.on{display:flex}
+.sheet{
+  width:min(860px,96vw);max-height:88vh;background:#fff;border-radius:16px;display:flex;flex-direction:column;
+  box-shadow:0 24px 70px rgba(10,14,20,.28);overflow:hidden;
+}
+.sheet-h{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.sheet-h h2{font-size:14px;font-weight:700}
+.sheet-h .sub{font-size:11px;color:var(--ink3);margin-left:2px}
+.sheet-h .x{margin-left:auto;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--ink3);font-size:16px}
+.sheet-h .x:hover{background:#F2F3F6}
+.sheet-b{padding:22px 26px;overflow-y:auto;font-size:12.5px;line-height:1.95;color:#2A2E38}
+.sheet-b h4{font-size:12.5px;font-weight:700;margin:18px 0 6px;color:var(--ink);border-left:3px solid var(--orange);padding-left:8px}
+.sheet-b h4:first-of-type{margin-top:6px}
+.sheet-b .lead{background:#FAFBFC;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;font-size:11.5px;line-height:1.8}
+.sheet-b .lead b{color:var(--high)}
+.it{margin-bottom:10px;padding-left:28px;position:relative}
+.it .num{
+  position:absolute;left:0;top:3px;width:19px;height:19px;border-radius:5px;background:#F2F3F6;color:var(--ink3);
+  font-size:10px;display:grid;place-items:center;font-weight:700;
+}
+.it .tt{font-weight:600;font-size:12px}
+.it .dd{font-size:11px;color:var(--ink3);line-height:1.7}
+.it .fx{font-size:11px;color:#1F5C3C;background:#F3FAF6;border-radius:6px;padding:6px 9px;margin-top:4px;line-height:1.7}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.7;margin-bottom:6px}
+.chk::before{content:'□';color:var(--ink3);font-size:12px}
+.dis{margin-top:20px;padding-top:12px;border-top:1px dashed var(--line);font-size:10.5px;color:var(--ink3);line-height:1.8}
+.sheet-f{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:9px;align-items:center;background:#FCFCFD}
+.sheet-f .hint{font-size:10.5px;color:var(--ink3)}
+.sheet-f .r{margin-left:auto;display:flex;gap:8px}
+
+@media (max-width:1180px){
+  .wrap{grid-template-columns:1fr;}
+  .col{height:auto}
+  .col .scroll{max-height:none}
+  .doc .scroll{max-height:60vh}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo">M</div>
+  <div class="title-wrap">
+    <h1>合同智能审查工作流 <span style="color:#C9CDD5;font-weight:400;">/ MiFlow</span></h1>
+    <p>场景：第三方大模型接入与模型许可协议 · 法务初审工作台 Demo</p>
+  </div>
+  <div class="top-right">
+    <div class="pill orange"><i></i>规则库 v0.3 · 37 条</div>
+    <div class="pill"><i></i>模型编排正常</div>
+    <div class="pill">示例数据</div>
+  </div>
+</header>
+
+<div class="status">
+  <div class="verdict">
+    <div class="k">审查结论</div>
+    <div class="v" id="verdict">待运行</div>
+  </div>
+  <div class="counts">
+    <div class="count high"><b id="c-high">0</b><span>高风险</span></div>
+    <div class="count mid"><b id="c-mid">0</b><span>中风险</span></div>
+    <div class="count miss"><b id="c-miss">0</b><span>条款缺失</span></div>
+    <div class="count pass"><b id="c-pass">0</b><span>已通过</span></div>
+  </div>
+  <div class="status-note">
+    <span>已复核 <b id="c-review" style="color:var(--ink);">0</b> 项</span>
+    <span style="color:#D9DDE4;">|</span>
+    <span id="run-hint">点击「开始审查」逐节点执行</span>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- 左：工作流 -->
+  <section class="col">
+    <div class="card" style="flex:none;">
+      <div class="card-h">审查工作流<span class="sub">5 个节点</span></div>
+      <div class="pipeline" id="pipeline"></div>
+    </div>
+
+    <div class="card" style="flex:none;">
+      <div class="card-h">模型编排<span class="sub">MiFlow 节点配置</span></div>
+      <div class="route">
+        <div class="ro-row"><span class="ro-k">文档解析</span><span class="ro-v"><em>MiMo-V2.6-Pro</em>　条款切分与要素抽取</span></div>
+        <div class="ro-row"><span class="ro-k">规则比对</span><span class="ro-v"><em>本地规则库</em>　37 条 → 命中 12 条</span></div>
+        <div class="ro-row"><span class="ro-k">风险推理</span><span class="ro-v"><em>外部模型 A</em>　长文本论证与改法生成</span></div>
+        <div class="ro-row"><span class="ro-k">交叉校验</span><span class="ro-v"><em>MiMo-V2.6-Pro</em>　二次核验，冲突项转人工</span></div>
+        <div class="ro-row"><span class="ro-k">输出</span><span class="ro-v">风险清单 + 修改建议 + 复核清单</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 中：合同 -->
+  <section class="col">
+    <div class="card doc" style="flex:1;min-height:0;">
+      <div class="doc-meta">
+        <div class="file-ic">PDF</div>
+        <div>
+          <div class="n">大模型 API 接入与模型许可服务协议_v3_对方版.pdf</div>
+          <div class="m">18 页 · 对方来稿 · 未签署 · 预估年费 120 万元</div>
+        </div>
+        <div class="doc-toolbar">
+          <button class="mini-btn" id="btn-clear">清除高亮</button>
+        </div>
+      </div>
+      <div class="scroll" id="doc-scroll">
+        <div class="doc-body" id="doc-body">
+          <div class="doc-title">大模型 API 接入与模型许可服务协议</div>
+          <div class="doc-sub">（示例合同 · 用于产品原型演示，非真实文本）</div>
+
+          <div class="parties">
+            <div class="party"><b>许可方</b>星澜智能科技有限公司<br>统一社会信用代码 91xxxxxx<br>注册资本 500 万元 · 成立 14 个月</div>
+            <div class="party"><b>被许可方</b>（我方）小米某业务主体<br>接入方式 API 调用 · 非独占许可<br>用途 工作流平台模型调用</div>
+          </div>
+
+          <div class="cl-head">第一条　定义与解释</div>
+          <p class="cl" data-c="1.1"><span class="no">1.1</span>「服务」指许可方通过应用程序接口（API）向被许可方提供的大模型推理服务，包括文本理解、生成及相关配套能力。</p>
+          <p class="cl" data-c="1.2"><span class="no">1.2</span>「输出内容」指被许可方通过服务生成或获取的文本、代码、图像及其他结果。</p>
+          <p class="cl" data-c="1.3"><span class="no">1.3</span>「被许可方数据」指被许可方上传、输入或通过服务传输至许可方的全部数据与指令。</p>
+
+          <div class="cl-head">第二条　服务内容与接入方式</div>
+          <p class="cl" data-c="2.1"><span class="no">2.1</span>许可方向被许可方提供模型 API 接入凭证，被许可方应在约定环境中调用。</p>
+          <p class="cl" data-c="2.2"><span class="no">2.2</span>服务支持并发上限 20 QPS，超出部分按超额流量计费。</p>
+          <p class="cl" data-c="2.3"><span class="no">2.3</span>许可方应提供接入文档与技术对接支持，支持时间为工作日 9:00–18:00。</p>
+          <p class="cl" data-c="2.4"><span class="no">2.4</span>许可方有权因产品迭代、合规要求或模型下线停止提供部分或全部服务，提前 7 个自然日通知被许可方。</p>
+
+          <div class="cl-head">第三条　授权范围</div>
+          <p class="cl" data-c="3.1"><span class="no">3.1</span>授权用途仅限被许可方内部测试与效果评估，不得用于对外提供产品或服务的生产环境。</p>
+          <p class="cl" data-c="3.2"><span class="no">3.2</span>授权为非独占、不可转让、不可再许可，仅限于被许可方自身使用。</p>
+          <p class="cl" data-c="3.3"><span class="no">3.3</span>被许可方不得将服务用于与许可方及其关联方存在竞争关系的产品或业务。</p>
+          <p class="cl" data-c="3.4"><span class="no">3.4</span>未经书面同意，不得对服务进行逆向工程、爬取，或用于训练同类模型。</p>
+
+          <div class="cl-head">第四条　服务费用与结算</div>
+          <p class="cl" data-c="4.1"><span class="no">4.1</span>服务费按实际调用 token 数量计费，单价见附件一价目表，按月结算。</p>
+          <p class="cl" data-c="4.2"><span class="no">4.2</span>被许可方应在每月 5 日前确认上月用量，逾期未提出异议视为确认。</p>
+          <p class="cl" data-c="4.3"><span class="no">4.3</span>许可方有权每年调整一次单价，提前 15 日书面通知即生效。</p>
+          <p class="cl" data-c="4.4"><span class="no">4.4</span>阶梯折扣：月度消耗超过 5,000 万 token 的部分按 8 折计费。</p>
+          <p class="cl" data-c="4.5"><span class="no">4.5</span>被许可方承诺每季度最低消费 20 万元，未达到部分照常计收，不予退还。</p>
+          <p class="cl" data-c="4.6"><span class="no">4.6</span>结算账期为发票开具后 15 日内支付。</p>
+
+          <div class="cl-head">第五条　数据处理</div>
+          <p class="cl" data-c="5.1"><span class="no">5.1</span>许可方应按双方约定的安全标准存储被许可方数据。</p>
+          <p class="cl" data-c="5.2"><span class="no">5.2</span>为提升服务质量，许可方有权对被许可方数据进行分析、加工，并用于服务优化、模型改进及效果评估。</p>
+          <p class="cl" data-c="5.3"><span class="no">5.3</span>被许可方保证其输入数据来源合法，已取得必要授权。</p>
+          <p class="cl" data-c="5.4"><span class="no">5.4</span>服务终止后被许可方数据保留 12 个月，期间许可方有权用于上述目的。</p>
+          <p class="cl" data-c="5.5"><span class="no">5.5</span>许可方可将部分数据处理工作委托关联方或第三方服务商完成。</p>
+
+          <div class="cl-head">第六条　输出内容与知识产权</div>
+          <p class="cl" data-c="6.1"><span class="no">6.1</span>双方各自在本协议签订前拥有的知识产权不因本协议发生转移。</p>
+          <p class="cl" data-c="6.2"><span class="no">6.2</span>输出内容的相关权利归许可方所有，被许可方在支付全部费用后取得非独占、不可转让的使用权。</p>
+          <p class="cl" data-c="6.3"><span class="no">6.3</span>许可方不对输出内容的准确性、完整性、合法性及是否侵犯第三方权利作出任何保证。</p>
+
+          <div class="cl-head">第七条　责任限制</div>
+          <p class="cl" data-c="7.1"><span class="no">7.1</span>除法律强制性规定外，许可方就本协议承担的赔偿责任总额不超过被许可方近 12 个月实际支付的服务费。</p>
+          <p class="cl" data-c="7.2"><span class="no">7.2</span>因服务中断、数据丢失、输出内容错误导致的间接损失、利润损失、商誉损失，许可方不承担责任。</p>
+          <p class="cl" data-c="7.3"><span class="no">7.3</span>因第三方主张输出内容侵犯其知识产权而产生的责任，由被许可方自行承担。</p>
+
+          <div class="cl-head">第八条　服务变更与终止</div>
+          <p class="cl" data-c="8.1"><span class="no">8.1</span>双方均可提前 30 日书面通知终止本协议。</p>
+          <p class="cl" data-c="8.2"><span class="no">8.2</span>许可方有权根据业务需要修订本协议及服务规则，修订内容公示后继续使用服务即视为接受。</p>
+          <p class="cl" data-c="8.3"><span class="no">8.3</span>协议终止后，被许可方应在 7 日内停止使用服务并删除接入凭证。</p>
+
+          <div class="cl-head">第九条　保密</div>
+          <p class="cl" data-c="9.1"><span class="no">9.1</span>双方对因履行本协议获知的对方非公开信息承担保密义务，保密期限为协议终止后 2 年。</p>
+          <p class="cl" data-c="9.2"><span class="no">9.2</span>下列信息不属于保密信息：接收方在披露前已合法知悉的信息、已进入公有领域的信息、接收方独立开发且能提供完整记录的信息。</p>
+
+          <div class="cl-head">第十条　其他</div>
+          <p class="cl" data-c="10.1"><span class="no">10.1</span>本协议适用中华人民共和国法律，争议由许可方所在地人民法院管辖。</p>
+          <p class="cl" data-c="10.2"><span class="no">10.2</span>本协议自双方盖章之日起生效，有效期 1 年，期满自动续期 1 年。</p>
+
+          <div class="doc-note">
+            * 本页面为产品原型演示文本，签约主体、金额、条款均为虚构示例，不代表任何真实合同。<br>
+            * 演示中所有风险判断由内置规则与示例模型输出生成，不构成法律意见。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右：审查结果 -->
+  <section class="col">
+    <div class="card" style="flex:1;min-height:0;display:flex;flex-direction:column;">
+      <div class="card-h">审查结果<span class="sub" id="res-count">0 项发现</span></div>
+      <div class="scroll" id="res-scroll">
+        <div class="empty" id="res-empty">
+          <div class="circ">⌕</div>
+          <div>尚未运行审查<br><span style="color:#AFB4BF;">运行后将逐节点输出风险项、依据与修改建议</span></div>
+        </div>
+        <div id="res-list" style="padding:10px 12px 20px;display:none;"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="bottom">
+  <div class="b-note">AI 输出仅作初审参考 · <b>违约 / 赔偿 / 保密 / 知识产权四类条款须人工逐条复核</b></div>
+  <div class="b-right">
+    <button class="btn btn-ghost" id="btn-report" disabled>生成审查意见书</button>
+    <button class="btn btn-primary" id="btn-run">开始审查</button>
+  </div>
+</div>
+
+<!-- 意见书 -->
+<div class="mask" id="mask">
+  <div class="sheet">
+    <div class="sheet-h">
+      <h2>合同审查意见书</h2>
+      <span class="sub">初稿 · 待法务复核</span>
+      <button class="x" id="btn-close">✕</button>
+    </div>
+    <div class="scroll sheet-b" id="report-body" style="flex:1;"></div>
+    <div class="sheet-f">
+      <span class="hint">初稿由工作流自动生成，需主办人复核后归档</span>
+      <div class="r">
+        <button class="btn btn-ghost" id="btn-copy">复制文本</button>
+        <button class="btn btn-primary" id="btn-export">导出为初稿</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 数据 ================= */
+const NODES = [
+  { id:'entity', name:'签约主体资质', desc:'工商信息 · 经营范围 · 备案与处罚 · 司法风险', tag:'Node 1' },
+  { id:'legal', name:'法律条款风险', desc:'授权范围 · 权属 · 责任限制 · 缺失条款', tag:'Node 2' },
+  { id:'commercial', name:'商业条款风险', desc:'计费 · 调价 · 最低消费 · 账期与退出', tag:'Node 3' },
+  { id:'other', name:'数据与合规风险', desc:'训练使用 · 删除机制 · 出境 · 安全事件', tag:'Node 4' },
+  { id:'summary', name:'综合意见生成', desc:'风险归集 · 结论 · 必改项 · 复核清单', tag:'Node 5' }
+];
+
+const ITEMS = {
+  entity: [
+    { sev:'high', clause:'—', title:'未提供生成式 AI 服务备案与算法备案信息', conf:0.94, human:true,
+      why:'对方以 API 形式对外提供生成式人工智能服务，应具备相应备案及安全评估材料；来稿附件仅含营业执照与报价单，未见备案编号、安全评估报告或语料来源说明。',
+      fix:'在签约前取得备案编号与安全评估结论，并将「因未完成备案导致服务下架或行政处罚的责任由许可方承担」写入协议。' },
+    { sev:'mid', clause:'—', title:'经营范围未见「互联网信息服务 / 增值电信业务」', conf:0.78,
+      why:'营业执照经营范围仅含「软件开发、技术咨询」，与其实际提供的 API 服务形态不完全匹配，存在超范围经营风险。',
+      fix:'要求补充经营范围变更证明或相关许可资质，并将资质维持义务写入陈述保证条款。' },
+    { sev:'low', clause:'—', title:'成立 14 个月、注册资本 500 万元，履约能力偏弱', conf:0.71,
+      why:'主体成立时间短、资本规模小，而协议含季度最低消费 20 万元的承诺，一旦对方停服或主体注销，我方预付与迁移成本难以追回。',
+      fix:'要求提供母公司担保或履约保证金，或改为按月结算、取消最低消费承诺。' },
+    { sev:'pass', clause:'—', title:'未命中失信被执行人及重大未决诉讼', conf:0.89,
+      why:'工商与司法公开信息比对未发现失信记录、被执行记录或与其主营业务相关的重大未决诉讼。',
+      fix:'无需修改，作为正向项保留，但需在签约前复核最新司法与执行信息。' }
+  ],
+  legal: [
+    { sev:'high', clause:'3.1', title:'授权范围仅覆盖内部测试，无法支撑生产环境调用', conf:0.96, human:true,
+      why:'协议将用途限定为「内部测试与效果评估」，而本项目的目标是在工作流平台中对内提供生产级服务。按现文本，上线即构成违约。',
+      fix:'将 3.1 改为「可用于被许可方及其关联方内部业务系统与对客服务的生产环境调用」，并补充可接入的业务范围清单。',
+      fx:'授权用途包括被许可方及其关联方在内部业务系统及经备案的对客产品中进行生产环境调用，具体接入场景见附件二。' },
+    { sev:'high', clause:'6.2', title:'输出内容权利归许可方，我方仅获有限使用权', conf:0.93, human:true,
+      why:'约定输出内容相关权利归许可方所有，我方仅取得非独占、不可转让的使用权。若输出内容进入对客交付物或训练数据，权利瑕疵会直接传导给我方客户。',
+      fix:'改为「输出内容中由被许可方输入所决定的部分，权利归被许可方；其余部分双方均享有永久、不可撤销、可商用的使用许可」。',
+      fx:'输出内容的相关权利归被许可方所有；许可方可在不包含被许可方保密信息的前提下，为自身服务优化目的使用。' },
+    { sev:'high', clause:'7.1', title:'赔偿上限过低，且排除第三方 IP 侵权责任', conf:0.91, human:true,
+      why:'赔偿总额以近 12 个月服务费为限，同时 7.3 将第三方知识产权侵权责任全部转移给我方。按年费 120 万元估算，一次中等规模侵权索赔即可完全穿透上限。',
+      fix:'知识产权侵权与数据泄露责任不设赔偿上限，由许可方承担；一般违约赔偿上限提高至年费的 3–5 倍。',
+      fx:'因输出内容侵犯第三方知识产权产生的索赔、诉讼及合理费用，由许可方承担，不受本条赔偿限额约束。' },
+    { sev:'mid', clause:'3.3', title:'禁止用于「竞争关系」业务，定义过宽', conf:0.82,
+      why:'「竞争关系」未作定义，作为平台方接入多家模型用于同一业务，容易被对方主张构成竞争性使用而触发终止权。',
+      fix:'删除该条，或将其限定为「不得将服务用于开发与许可方直接竞争的同类基础模型」。' },
+    { sev:'mid', clause:'8.2', title:'单方变更条款，继续使用即视为接受', conf:0.86,
+      why:'许可方可随时修订协议与服务规则，我方继续调用即视为同意，价格、权属、责任条款均可能在无协商情况下被改写。',
+      fix:'实质性条款（价格、授权范围、数据使用、责任限制）变更需双方书面确认；不同意时可无责终止并按比例退费。' },
+    { sev:'mid', clause:'2.4', title:'停服仅提前 7 天通知，无迁移过渡', conf:0.8,
+      why:'模型下线或合规停服仅提前 7 个自然日通知，工作流平台侧的多模型路由与提示词适配来不及迁移。',
+      fix:'延长至 60 日，并要求提供同期替代模型、迁移技术支持与历史调用结果的导出能力。' },
+    { sev:'miss', clause:'—', title:'缺少 SLA：可用性、时延、故障响应与赔偿', conf:0.95, human:true,
+      why:'全篇未约定服务可用性指标、P95 时延、故障分级响应时限与未达标的服务抵扣。接入后一旦抖动，业务侧无可主张的救济。',
+      fix:'新增 SLA 附条：月度可用性不低于 99.9%，P95 时延上限，故障 30 分钟响应 / 4 小时恢复，未达标按服务费比例抵扣。',
+      fx:'许可方保证服务月度可用性不低于 99.9%；未达标的，按当月服务费的 5%–30% 阶梯抵扣。' },
+    { sev:'low', clause:'9.2', title:'保密例外范围偏宽，举证责任在我方', conf:0.68,
+      why:'「独立开发且能提供完整记录」作为例外，实际争议中举证成本由我方承担，可能削弱商业秘密保护。',
+      fix:'删除「独立开发」例外，或明确由主张例外一方承担举证责任。' }
+  ],
+  commercial: [
+    { sev:'high', clause:'4.5', title:'季度最低消费 20 万元，未用不退', conf:0.9, human:true,
+      why:'项目处于验证期，调用量不可预测。按最低消费年化 80 万元，实际用量不足时仍全额计收，与「先验证再放量」的推进节奏冲突。',
+      fix:'删除最低消费承诺，或改为「首年不设最低消费，次年按实际用量协商阶梯」。',
+      fx:'本协议不设最低消费承诺，服务费按实际调用量结算。' },
+    { sev:'mid', clause:'4.1', title:'纯按 token 计费，无月度封顶与用量预警', conf:0.86,
+      why:'无预算上限、无超额告警、无自动熔断，异常调用（如循环重试、提示词膨胀）可能产生不可控账单。',
+      fix:'增加月度费用封顶与 80%/100% 两级用量告警，超额自动限流而非继续计费。' },
+    { sev:'mid', clause:'4.3', title:'对方保有单方调价权，通知期仅 15 日', conf:0.84,
+      why:'每年可调价一次且 15 日通知即生效，缺少涨幅上限与异议期，长期成本不可控。',
+      fix:'约定合同期内单价锁定；续约调价需提前 60 日通知，单次涨幅不超过 5%，我方有权无责终止。' },
+    { sev:'mid', clause:'4.6', title:'账期 15 天，短于我方标准付款周期', conf:0.72,
+      why:'发票后 15 日内付款，与我方 60 天标准账期不符，易产生逾期违约金与内部流程冲突。',
+      fix:'调整为验收后 60 天；或明确以我方内部审批完成日起算，逾期不计违约金。' },
+    { sev:'miss', clause:'—', title:'缺少试用期与未达标退出机制', conf:0.81,
+      why:'无 POC 期、无效果不达标的退出路径，一旦模型在合同审核场景表现不达预期，仍受最低消费与年度协议约束。',
+      fix:'增加 30 天免费 POC 与效果验收标准（抽取准确率、条款召回率），未达标可无责终止。' },
+    { sev:'pass', clause:'4.4', title:'阶梯折扣条款对我方有利', conf:0.88,
+      why:'月度超过 5,000 万 token 部分 8 折，放量后成本可控，无需修改。',
+      fix:'建议保留，并补充折扣计量口径与月度账单核对方式，避免口径争议。' }
+  ],
+  other: [
+    { sev:'high', clause:'5.2', title:'我方可被用于模型改进与训练，未设排除', conf:0.97, human:true,
+      why:'协议明确许可方可对我方数据「分析、加工，用于服务优化、模型改进及效果评估」。合同审核场景的输入包含大量商业条款、交易结构与主体信息，一旦进入对方训练语料，商业秘密与客户信息即失控。',
+      fix:'删除 5.2，明确「许可方不得将被许可方数据用于模型训练、微调、评测或任何形式的模型改进」，仅可为提供服务所必需的在途处理。',
+      fx:'许可方不得将被许可方数据用于模型训练、微调、效果评测或产品优化，仅可在服务调用期间作必要传输与临时缓存。' },
+    { sev:'high', clause:'5.4', title:'终止后数据保留 12 个月且可继续使用', conf:0.94, human:true,
+      why:'服务终止后仍保留 12 个月并「有权用于上述目的」，与删除义务、最小必要原则直接冲突，退出后仍存在数据暴露窗口。',
+      fix:'改为终止后 30 日内完成删除并出具书面删除证明；确需留存的，须去标识化并限定用途。' },
+    { sev:'high', clause:'5.5', title:'可转委托第三方处理，未设限制与告知义务', conf:0.9, human:true,
+      why:'可委托关联方或第三方服务商处理数据，未约定名单披露、同等保护义务与我方否决权，个人信息与商业秘密的次级处理链条不可控。',
+      fix:'转委托须事先书面告知并取得同意，次级处理者名单列入附件，且承担同等保密与安全义务。' },
+    { sev:'miss', clause:'—', title:'缺少数据处理协议（DPA）与处理者角色约定', conf:0.93, human:true,
+      why:'合同审核场景涉及员工与客户信息，需明确我方为个人信息处理者、对方为受托处理者，并约定处理目的、方式、期限与安全措施。来稿无相应附件。',
+      fix:'补充 DPA 附件，明确委托处理关系、处理范围、安全措施、审计权与违约救济。' },
+    { sev:'miss', clause:'—', title:'未约定数据出境与存储地点', conf:0.88, human:true,
+      why:'未说明推理节点所在地、是否存在境外传输或境外灾备。若涉及境外处理，需先行完成出境合规评估，否则接入即产生合规敞口。',
+      fix:'明确全部数据在境内存储与处理；如涉及境外，须事前告知并完成安全评估、标准合同等法定程序。' },
+    { sev:'miss', clause:'—', title:'缺少安全事件通知与审计权', conf:0.85,
+      why:'无泄露/越权访问的通知时限、无我方审计与渗透测试权利，出现安全事件时我方对外承担责任、对内缺少技术配合。',
+      fix:'约定事件 24 小时内通知、72 小时内提交处置报告；我方或委托第三方每年可审计一次，并可要求整改。' }
+  ],
+  summary: []
+};
+
+const SEV_LABEL = { high:'高风险', mid:'中风险', low:'提示', miss:'条款缺失', pass:'通过' };
+
+/* ================= 构建左侧节点 ================= */
+const pipeline = document.getElementById('pipeline');
+NODES.forEach((n,i)=>{
+  const el = document.createElement('div');
+  el.className='step';
+  el.dataset.st='pending';
+  el.innerHTML = `
+    <div class="dot">${i+1}</div>
+    <div class="step-name">${n.name}${n.tag==='Node 5'?' <span class="step-tag">汇总</span>':''}</div>
+    <div class="step-desc">${n.desc}</div>
+    <div class="step-st"><span data-st-text>待执行</span></div>`;
+  pipeline.appendChild(el);
+});
+const stepEls = [...pipeline.querySelectorAll('.step')];
+
+/* ================= 构建右侧结果 ================= */
+const resList = document.getElementById('res-list');
+const resEmpty = document.getElementById('res-empty');
+const groupEls = {};
+
+NODES.forEach((n,ni)=>{
+  const g = document.createElement('div');
+  g.className='res-group';
+  g.style.display='none';
+  g.innerHTML = `<div class="g-title">${n.name}</div><div class="cards" data-node="${n.id}"></div>`;
+  resList.appendChild(g);
+  groupEls[n.id] = g;
+
+  const holder = g.querySelector('.cards');
+  (ITEMS[n.id]||[]).forEach((it,ii)=>{
+    const card = document.createElement('div');
+    card.className = 'risk '+it.sev;
+    card.dataset.clause = it.clause||'';
+    card.dataset.sev = it.sev;
+    card.innerHTML = `
+      <div class="risk-h">
+        <span class="tag ${it.sev}">${SEV_LABEL[it.sev]}</span>
+        <span class="clause-ref">${it.clause!=='—'&&it.clause?'第 '+it.clause+' 条':'合同级'}</span>
+        <span class="conf">置信度 ${it.conf.toFixed(2)}</span>
+      </div>
+      <div class="risk-t">${it.title}</div>
+      <div class="risk-f"><b>判断依据：</b>${it.why}</div>
+      ${it.fx?`<div class="risk-fix-text"><b>建议表述：</b>${it.fx}</div>`:''}
+      <div class="risk-f fix" style="margin-top:7px;"><b>处理建议：</b>${it.fix}</div>
+      <div class="risk-foot">
+        <button class="act locate">定位原文</button>
+        <button class="act review">标记已复核</button>
+        ${it.human?'<span class="human-flag">需人工确认</span>':''}
+      </div>`;
+    holder.appendChild(card);
+
+    card.querySelector('.locate').addEventListener('click', e=>{ e.stopPropagation(); locate(it.clause); });
+    card.querySelector('.review').addEventListener('click', e=>{
+      e.stopPropagation();
+      const btn = e.currentTarget;
+      const on = btn.classList.toggle('done');
+      btn.textContent = on?'已复核':'标记已复核';
+      reviewed += on?1:-1;
+      document.getElementById('c-review').textContent = reviewed;
+    });
+    card.addEventListener('click', ()=> locate(it.clause));
+  });
+});
+
+/* ================= 高亮定位 ================= */
+const docScroll = document.getElementById('doc-scroll');
+function locate(c){
+  document.querySelectorAll('.cl').forEach(p=>p.classList.remove('hl','hl-strong'));
+  if(!c || c==='—'){
+    docScroll.scrollTo({top:0,behavior:'smooth'});
+    return;
+  }
+  const p = document.querySelector(`.cl[data-c="${c}"]`);
+  if(!p) return;
+  p.classList.add('hl');
+  const top = p.offsetTop - docScroll.clientHeight/2 + p.offsetHeight/2;
+  docScroll.scrollTo({top:Math.max(0,top),behavior:'smooth'});
+}
+document.getElementById('btn-clear').addEventListener('click',()=>{
+  document.querySelectorAll('.cl').forEach(p=>p.classList.remove('hl','hl-strong'));
+});
+
+/* ================= 运行 ================= */
+let reviewed = 0, running = false;
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+function setStep(i, st, text){
+  stepEls[i].dataset.st = st;
+  stepEls[i].querySelector('[data-st-text]').textContent = text;
+}
+function reset(){
+  reviewed = 0;
+  document.getElementById('c-review').textContent = 0;
+  Object.values(groupEls).forEach(g=>{g.style.display='none';});
+  resList.querySelectorAll('.risk').forEach(c=>{
+    c.classList.remove('in');
+    const b=c.querySelector('.review'); b.classList.remove('done'); b.textContent='标记已复核';
+  });
+  stepEls.forEach((el,i)=>setStep(i,'pending','待执行'));
+  ['high','mid','miss','pass'].forEach(k=>document.getElementById('c-'+k).textContent=0);
+  document.getElementById('verdict').textContent='待运行';
+  document.getElementById('verdict').style.color='var(--ink)';
+  document.getElementById('res-count').textContent='0 项发现';
+  document.getElementById('run-hint').textContent='正在执行…';
+  const btn = document.getElementById('btn-report'); btn.disabled=true; btn.style.opacity=.5;
+}
+
+async function run(){
+  if(running) return;
+  running = true;
+  const runBtn = document.getElementById('btn-run');
+  runBtn.disabled = true; runBtn.textContent='审查中…';
+  reset();
+  resEmpty.style.display='none';
+  resList.style.display='block';
+
+  const counts = {high:0,mid:0,low:0,miss:0,pass:0};
+  let total = 0;
+
+  for(let i=0;i<NODES.length;i++){
+    const node = NODES[i];
+    setStep(i,'running','执行中…');
+    await sleep(i===0?300:560);
+
+    if(node.id==='summary'){
+      // 汇总节点：不产生卡片，直接给结论
+      setStep(i,'running','归集风险项…');
+      await sleep(700);
+      setStep(i,'done','已完成');
+      const verdict = document.getElementById('verdict');
+      verdict.textContent = counts.high>0 ? '不建议按现版本签署' : '可签署';
+      verdict.style.color = 'var(--high)';
+      document.getElementById('run-hint').textContent='审查完成 · 建议转法务主办人复核';
+      document.getElementById('c-review').textContent = reviewed;
+      continue;
+    }
+
+    const g = groupEls[node.id];
+    g.style.display='block';
+    resEmpty.style.display='none';
+    const cards = [...g.querySelectorAll('.risk')];
+    for(let k=0;k<cards.length;k++){
+      await sleep(130);
+      cards[k].classList.add('in');
+      const sev = cards[k].dataset.sev;
+      counts[sev] = (counts[sev]||0)+1;
+      total++;
+      const cell = document.getElementById('c-'+sev);
+      if(cell) cell.textContent = counts[sev];
+      document.getElementById('res-count').textContent = total+' 项发现';
+    }
+    setStep(i,'done', `${cards.length} 项发现`);
+  }
+
+  running=false;
+  runBtn.disabled=false; runBtn.textContent='重新审查';
+  const rp = document.getElementById('btn-report'); rp.disabled=false; rp.style.opacity=1;
+}
+
+document.getElementById('btn-run').addEventListener('click', run);
+
+/* ================= 意见书 ================= */
+function buildReport(){
+  let n=0;
+  const all = [];
+  ['entity','legal','commercial','other'].forEach(k=>{
+    (ITEMS[k]||[]).forEach(it=>{
+      if(it.sev==='high'||it.sev==='miss') all.push({...it, node:k});
+    });
+  });
+  const highCount = all.length;
+
+  let html = `
+  <div class="lead">
+    <div style="font-size:13px;font-weight:700;margin-bottom:4px;">审查结论：不建议按现版本签署，建议修改后签署</div>
+    共识别风险项 <b>${totalItems()}</b> 项，其中高风险与条款缺失 <b>${highCount}</b> 项须在签署前完成修改。
+    本方立场：被许可方（模型接入方），协议为对方来稿版本。
+  </div>
+
+  <h4>一、主体资质</h4>
+  <div class="it"><div class="num">1</div>
+    <div class="tt">签约前完成供应商准入尽调</div>
+    <div class="dd">来稿附件仅有营业执照与报价单，缺少备案、安全评估与合规材料；建议按我方供应商准入标准补齐材料后再进入合同签署环节。</div>
+  </div>
+  <div class="it"><div class="num">2</div>
+    <div class="tt">要求补充履约保障</div>
+    <div class="dd">主体成立 14 个月、注册资本 500 万元，建议要求母公司担保或改为按月结算，取消季度最低消费。</div>
+  </div>
+
+  <h4>二、须修改的实质条款（${highCount} 项）</h4>`;
+
+  all.forEach((it,i)=>{
+    html += `<div class="it"><div class="num">${i+1}</div>
+      <div class="tt">${it.clause!=='—'&&it.clause?`第 ${it.clause} 条 · `:''}${it.title}</div>
+      <div class="dd">${it.why}</div>
+      ${it.fx?`<div class="fx">建议表述：${it.fx}</div>`:`<div class="fx">处理建议：${it.fix}</div>`}
+    </div>`;
+  });
+
+  html += `<h4>三、必须人工复核的事项</h4>
+  <div class="chk">第 3.1 条授权范围是否覆盖生产环境与对客服务，及关联方主体范围</div>
+  <div class="chk">第 6.2 条输出内容权属安排，是否影响对客交付物的权利完整性</div>
+  <div class="chk">第 7.1 / 7.3 条赔偿上限与知识产权侵权责任分配，需评估穿透风险</div>
+  <div class="chk">第 5.2 / 5.4 / 5.5 条数据训练使用、保留期限与转委托限制</div>
+  <div class="chk">数据处理协议（DPA）与数据出境合规路径是否齐备</div>
+  <div class="chk">SLA 与停服迁移安排，需与业务方确认可接受的中断窗口</div>
+
+  <h4>四、谈判优先级建议</h4>
+  <div class="it"><div class="num">A</div><div class="tt">不可让项</div>
+    <div class="dd">数据不得用于训练与模型改进（5.2）、知识产权侵权责任归属（7.3）、生产环境授权（3.1）。</div></div>
+  <div class="it"><div class="num">B</div><div class="tt">可交换项</div>
+    <div class="dd">最低消费可用更长合约期或预付换取取消；账期可用预付比例换取延长。</div></div>
+
+  <div class="dis">
+    本意见书由合同审查工作流自动生成，基于示例规则库与示例模型输出，仅作为初审参考，不构成法律意见。
+    违约、赔偿、保密、知识产权四类条款须由主办法务逐条复核后方可用于对外谈判。生成时间 ${new Date().toLocaleString('zh-CN',{hour12:false})}。
+  </div>`;
+
+  return html;
+}
+function totalItems(){
+  let t=0; ['entity','legal','commercial','other'].forEach(k=> t += (ITEMS[k]||[]).length);
+  return t;
+}
+
+const mask = document.getElementById('mask');
+document.getElementById('btn-report').addEventListener('click',()=>{
+  document.getElementById('report-body').innerHTML = buildReport();
+  mask.classList.add('on');
+});
+document.getElementById('btn-close').addEventListener('click',()=>mask.classList.remove('on'));
+mask.addEventListener('click',e=>{ if(e.target===mask) mask.classList.remove('on'); });
+
+document.getElementById('btn-copy').addEventListener('click',()=>{
+  const txt = document.getElementById('report-body').innerText;
+  navigator.clipboard?.writeText(txt).then(()=>{
+    const b=document.getElementById('btn-copy'); const old=b.textContent;
+    b.textContent='已复制'; setTimeout(()=>b.textContent=old,1400);
+  }).catch(()=>{
+    const b=document.getElementById('btn-copy'); b.textContent='请手动选择复制'; setTimeout(()=>b.textContent='复制文本',1600);
+  });
+});
+document.getElementById('btn-export').addEventListener('click',()=>{
+  const b=document.getElementById('btn-export'); const old=b.textContent;
+  b.textContent='Demo 未接入导出'; setTimeout(()=>b.textContent=old,1600);
+});
+
+/* 首次进入自动跑一次，演示节奏更直观 */
+window.addEventListener('load',()=>{ setTimeout(run,700); });
+</script>
+</body>
+</html>

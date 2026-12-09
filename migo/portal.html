@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>选择你的工作空间 · MiGo Onboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="portal.js" defer></script>
+</head>
+<body class="portal">
+  <header class="portal-header portal-shell">
+    <a class="portal-brand" href="portal.html" aria-label="MiGo Onboard 门户首页">
+      <picture>
+        <source media="(prefers-reduced-motion: no-preference)" srcset="assets/migo-ghost-logo.gif">
+        <img src="assets/migo-ghost-logo.png" alt="" width="40" height="40">
+      </picture>
+      <span><span class="migo-wordmark">MiGo</span> Onboard</span>
+    </a>
+    <div class="portal-account">
+      <span id="portal-identity" hidden>
+        <span class="portal-account-name"></span>
+        <span aria-hidden="true">·</span>
+        <span class="portal-account-role"></span>
+      </span>
+      <a id="portal-login" class="secondary" href="index.html">AI 数字员工官网</a>
+    </div>
+  </header>
+  <main class="portal-main portal-shell">
+    <section class="portal-intro" aria-labelledby="portal-title">
+      <div>
+        <h1 id="portal-title">选择你的工作空间</h1>
+        <p>从员工服务到产品运营，让每个角色专注自己的工作</p>
+      </div>
+      <picture class="portal-intro-logo">
+        <source media="(prefers-reduced-motion: no-preference)" srcset="assets/migo-assistant-intro.webp">
+        <img src="assets/migo-assistant-lineup.webp" alt="" width="1120" height="308">
+      </picture>
+    </section>
+    <div class="portal-grid">
+      <article class="portal-card portal-card-employee" data-workspace="/employee">
+        <h2>MiGo 服务助手</h2>
+        <p>体验年假查询、差旅报销和入职指引等示例问答。</p>
+        <div class="portal-card-footer">
+          <span>公开体验</span>
+          <a class="portal-card-link" href="assistant.html">进入助手</a>
+          <span class="portal-card-denied" hidden>当前账号无此后台权限</span>
+        </div>
+      </article>
+      <article class="portal-card portal-card-hr" data-workspace="/management">
+        <h2>HR 管理后台</h2>
+        <p>维护组织与员工信息，管理制度发布和员工服务。</p>
+        <div class="portal-card-footer">
+          <span>HR、系统管理员</span>
+          <span>仅内部使用</span>
+          <span class="portal-card-denied" hidden>当前账号无此后台权限</span>
+        </div>
+      </article>
+      <article class="portal-card portal-card-product" data-workspace="/management/product">
+        <h2>产品运营后台</h2>
+        <p>观察产品运行质量，优化知识检索、提示词和评测。</p>
+        <div class="portal-card-footer">
+          <span>产品运营、系统管理员</span>
+          <span>仅内部使用</span>
+          <span class="portal-card-denied" hidden>当前账号无此后台权限</span>
+        </div>
+      </article>
+      <article class="portal-card portal-card-learning">
+        <h2>产品学习后台</h2>
+        <p>学习产品设计、PRD 与架构，通过案例和实训理解 AI 助手。</p>
+        <div class="portal-card-footer">
+          <span>需查看密码</span>
+          <a class="portal-card-link" href="academy.html" aria-label="进入产品学习后台">验证进入</a>
+        </div>
+      </article>
+    </div>
+  </main>
+  <footer class="portal-footer portal-shell">
+    <p>作品集演示 · 使用脱敏示例数据</p>
+  </footer>
+</body>
+</html>

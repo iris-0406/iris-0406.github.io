@@ -1,0 +1,178 @@
+.site-hero-description {
+  margin: var(--space-1) auto 0;
+  max-width: 34rem;
+  line-height: var(--line-body);
+}
+
+.assistant-site :is(
+  .site-hero-description,
+  .site-definition .case-section-heading > p,
+  .case-team-section .case-section-heading > p,
+  .case-demo-left > p,
+  .site-management .case-section-heading > p
+) {
+  color: var(--text-help);
+  font-size: var(--font-body);
+}
+
+.site-definition {
+  background:
+    radial-gradient(ellipse at 92% 3%, #e6e8ff 0%, transparent 58%),
+    radial-gradient(ellipse at 2% 78%, #f5e6fb 0%, transparent 54%),
+    var(--glass);
+}
+
+.site-definition .case-section-heading h2 {
+  font-size: clamp(1.55rem, 3.25vw, 2.65rem);
+  text-wrap: balance;
+}
+
+.site-definition .case-section-heading h2 span { color: var(--purple-dark); }
+
+.site-definition .case-section-heading p {
+  max-width: 40rem;
+  margin-top: var(--space-2);
+}
+
+.site-definition-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.site-definition-benefits article {
+  padding: clamp(.95rem, 2vw, 1.35rem);
+  border: 1px solid var(--hairline);
+  border-radius: var(--feature-card-radius);
+  background: var(--feature-card-background);
+}
+
+.site-definition-benefits article:nth-child(2) { --feature-card-tint: var(--feature-card-blue); }
+.site-definition-benefits article:nth-child(3) { --feature-card-tint: var(--feature-card-pink); }
+
+.site-definition-benefits h3 {
+  margin: 0 0 .35rem;
+  font-size: .95rem;
+  font-weight: var(--weight-medium);
+}
+
+.site-definition-benefits p {
+  color: var(--text-help);
+  font-size: 13px;
+  font-weight: var(--weight-regular);
+  text-wrap: balance;
+}
+
+.assistant-site .case-role {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.assistant-site .case-role-copy {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.assistant-site .case-role p { min-height: 0; }
+
+.assistant-site .case-role a {
+  gap: .35rem;
+  font-size: .8125rem;
+  color: var(--role-color);
+}
+
+.site-chat-topic {
+  padding-block: .65rem;
+  border-top: 1px solid var(--line);
+}
+
+.site-chat-topic:last-child { padding-bottom: .2rem; }
+
+.site-chat-topic-title {
+  margin: 0 0 .25rem;
+  color: var(--role-color);
+  font-size: .8125rem;
+  font-weight: var(--weight-medium);
+}
+
+.site-demo-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem .8rem;
+}
+
+#case-transcript { scroll-margin-block-start: 1rem; }
+
+.site-management { margin-top: clamp(3.75rem, 8vw, 7rem); }
+
+.site-management-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+  margin-top: clamp(1.2rem, 2.4vw, 2rem);
+}
+
+.site-management-card {
+  padding: clamp(.85rem, 1.6vw, 1.3rem);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--glass);
+  box-shadow: var(--shadow);
+}
+
+.site-management-card h3 {
+  margin: .9rem 0 .35rem;
+  font-size: 1rem;
+  font-weight: var(--weight-medium);
+}
+
+.site-management-card p {
+  color: var(--case-copy-color);
+  font-size: .875rem;
+}
+
+.site-workspace-sample {
+  padding: .75rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--workspace-page-background);
+  font-size: .8125rem;
+}
+
+.site-sample-heading, .site-sample-rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .25rem .6rem;
+}
+
+.site-sample-heading {
+  padding-bottom: .45rem;
+  font-weight: var(--weight-medium);
+}
+
+.site-sample-heading > :last-child {
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: var(--weight-regular);
+}
+
+.site-sample-rows { margin: 0; }
+.site-sample-rows > div { padding-block: .45rem; border-top: 1px solid var(--line); }
+.site-sample-rows dd { margin: 0; color: var(--purple-dark); text-align: end; }
+.site-sample-rows dd[data-status="complete"] { color: #29785f; }
+.site-references .case-benchmarks p { text-wrap: pretty; }
+.site-closing { display: flex; justify-content: center; margin-top: clamp(1.5rem, 4vw, 3rem); }
+.assistant-site .case-footer { margin-top: clamp(2.75rem, 6vw, 5rem); }
+
+@media (max-width: 47rem) {
+  .site-management-grid { grid-template-columns: 1fr; gap: .7rem; }
+}
+
+@media (max-width: 31rem) {
+  .site-definition-benefits { grid-template-columns: 1fr; }
+  .assistant-site .case-role a { font-size: .75rem; }
+  .site-hero-description { max-width: 20rem; }
+}

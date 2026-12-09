@@ -1,0 +1,165 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MiGo 服务助手</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="standalone-assistant.css"><style>.preview-msg{max-width:85%;padding:14px 18px;margin:12px 0;background:#fff;border-radius:18px;line-height:1.7;overflow-wrap:anywhere}.preview-question{margin-left:auto;background:#ede6ff;width:fit-content}.preview-msg details{font-size:13px;color:#63527c;margin-top:10px}.preview-msg summary{cursor:pointer}#chat-history-toggle,#assistant-menu{display:none!important}</style><body>  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 3a9 9 0 0 0 8 8 9 9 0 0 0-8 8 9 9 0 0 0-8-8 9 9 0 0 0 8-8ZM19 3v4m-2-2h4m-4 12v4m-2-2h4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.4"/><rect x="14" y="4" width="6" height="6" rx="1.4"/><rect x="4" y="14" width="6" height="6" rx="1.4"/><rect x="14" y="14" width="6" height="6" rx="1.4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m4-4 4-4-4-4m4 4H9"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.5a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4V19m2-13a2.75 2.75 0 0 1 0 5.5m1 2a3.75 3.75 0 0 1 3 3.7V19"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-company" viewBox="0 0 24 24"><path d="M3 20h18M5 20V6.5A1.5 1.5 0 0 1 6.5 5h8A1.5 1.5 0 0 1 16 6.5V20m0-10h1.5a1.5 1.5 0 0 1 1.5 1.5V20M8 9h1m3 0h1M8 13h1m3 0h1m-3 7v-3"/></symbol>
+    <symbol id="i-policy" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5V8h4M9 12h6m-6 4h6"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 11h16m-11 4 2 2 4-4"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h8m4 0h4M4 12h3m4 0h9M4 17h10m4 0h2"/><circle cx="14" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7 17.5 4 20v-5a4 4 0 0 1-1-2.65V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v5.5a4 4 0 0 1-4 4H7ZM8 9h8m-8 3.5h5"/></symbol>
+    <symbol id="i-thumb-up" viewBox="0 0 24 24"><path d="M8 20H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h4m0 10h9.2a2 2 0 0 0 2-1.6l1.6-7a2 2 0 0 0-2-2.4H14l.7-3a2.5 2.5 0 0 0-2.4-3H12l-4 7v10Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 5v5h-5M19 10a7 7 0 1 0-.7 6.6"/></symbol>
+  </svg><div id="workspace" class="workspace"><h1 id="employee-chat-title" tabindex="-1"></h1><span id="account-feedback"></span><span id="logout"></span>      <section id="chat-history" class="chat-history" aria-labelledby="chat-history-title" hidden>
+        <button id="chat-new" class="secondary chat-new" type="button">
+          <svg aria-hidden="true"><use href="#i-plus"/></svg>开始新咨询
+        </button>
+        <h2 id="chat-history-title">最近咨询</h2>
+        <p id="chat-history-status" class="hint" role="status">正在加载咨询…</p>
+        <button id="chat-history-retry" class="quiet" type="button" hidden>重新加载</button>
+        <ul id="chat-recent" class="chat-recent"></ul>
+      </section>          <button id="chat-history-toggle" class="secondary chat-history-toggle" type="button" aria-expanded="false" aria-controls="chat-history" hidden>咨询记录</button>        <section id="employee-chat-view" class="employee-chat-view" aria-labelledby="employee-chat-title" hidden>
+          <template id="chat-user-avatar">
+            <span class="chat-user-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3"/><path d="M5.5 19a6.5 6.5 0 0 1 13 0"/></svg>
+            </span>
+          </template>
+          <template id="chat-migo-avatar">
+            <img class="chat-migo-avatar" src="assets/migo-ghost-logo.png" alt="" width="144" height="144">
+          </template>
+          <div id="chat-thread" class="chat-thread" tabindex="0" aria-label="咨询内容">
+            <div id="chat-welcome" class="chat-welcome">
+              <div id="assistant-intro" class="assistant-intro">
+                <img id="assistant-intro-image" src="assets/migo-assistant-lineup.webp" width="1120" height="308" loading="lazy" alt="">
+              </div>
+              <h2>工作中的疑问，从这里开始</h2>
+              <div class="chat-topics">
+                <button type="button" data-chat-question="我可以查看哪些公司制度？">
+                  <span class="chat-topic-icon"><svg aria-hidden="true"><use href="#i-policy"/></svg></span>
+                  <span>了解公司制度</span>
+                  <svg class="chat-topic-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                </button>
+                <button type="button" data-chat-question="我还有几天年假？">
+                  <span class="chat-topic-icon"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span>
+                  <span>查查我的年假</span>
+                  <svg class="chat-topic-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                </button>
+                <button type="button" data-chat-question="我该怎么提交报销申请？">
+                  <span class="chat-topic-icon"><svg aria-hidden="true"><use href="#i-chat"/></svg></span>
+                  <span>找到办事方法</span>
+                  <svg class="chat-topic-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                </button>
+              </div>
+              <div class="chat-examples" aria-label="试着问问，示例问题">
+                <p>试着问问<span class="example-tag">示例</span></p>
+                <button class="secondary" type="button" data-chat-question="年假可以结转到明年吗？">年假可以结转到明年吗？</button>
+                <button class="secondary" type="button" data-chat-question="试用期有哪些规定？">试用期有哪些规定？</button>
+              </div>
+            </div>
+            <div id="chat-messages" class="chat-messages" aria-label="对话记录" hidden></div>
+          </div>
+          <form id="chat-form" class="chat-composer" autocomplete="off">
+            <p id="chat-error" class="feedback" role="alert" hidden></p>
+            <div class="chat-input-area">
+              <textarea id="chat-question" rows="2" maxlength="4000" aria-label="输入你的问题" aria-describedby="chat-limit" placeholder="输入你的问题，例如：我还有几天年假？"></textarea>
+              <div class="chat-send-row">
+                <span id="chat-limit" class="hint" aria-label="最多 2000 字">0 / 2000</span>
+                <button id="chat-send" class="primary chat-send" type="submit" aria-label="发送问题" disabled>
+                  <svg aria-hidden="true"><use href="#i-arrow-up"/></svg>
+                  <span class="chat-spinner" aria-hidden="true" hidden></span>
+                </button>
+              </div>
+            </div>
+            <div class="chat-disclosure hint explanatory-note">
+              <p>回答前核对制度与数据</p>
+              <p>制度解释附原文依据；个人信息仅查询本人记录。依据不足时会明确说明。</p>
+            </div>
+            <p id="chat-announcement" class="chat-visually-hidden" role="status"></p>
+          </form>
+        </section></div>  <template id="standalone-assistant-split-template">
+    <header class="assistant-brandbar">
+      <div class="assistant-brand">
+        <img src="assets/migo-ghost-logo.png" width="44" height="44" alt="">
+        <span class="migo-wordmark">MiGo</span>
+        <span class="assistant-service-label">员工服务中心</span>
+      </div>
+      <nav class="assistant-brand-actions" aria-label="员工服务中心导航">
+        <a href="index.html">AI 数字员工</a>
+        <a href="academy.html">产品学习</a>
+        <a id="assistant-workspace-link" hidden>工作台</a>
+        <a class="case-back" href="portal.html"><span>返回门户首页&ensp;<span aria-hidden="true">↗</span></span></a>
+        <details id="assistant-menu" class="assistant-account-menu">
+          <summary class="assistant-identity">
+            <span class="avatar" id="assistant-account-avatar" aria-hidden="true"></span>
+            <span id="assistant-account-name"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div id="assistant-menu-panel" class="assistant-menu-panel"></div>
+        </details>
+      </nav>
+    </header>
+    <main class="assistant-split-workspace" aria-labelledby="employee-chat-title">
+      <aside class="assistant-stage" aria-label="MiGo 角色与快捷入口">
+        <div class="assistant-characters">
+          <div class="assistant-greeting-slot">
+            <div class="assistant-greeting" id="assistant-greeting" aria-hidden="true">
+              <svg preserveAspectRatio="none" focusable="false">
+                <defs>
+                  <linearGradient id="assistant-greeting-fill" x1="0" y1="0" x2="0.75" y2="1">
+                    <stop stop-color="white" stop-opacity=".88"/>
+                    <stop offset=".58" stop-color="white" stop-opacity=".34"/>
+                    <stop offset="1" stop-color="white" stop-opacity=".64"/>
+                  </linearGradient>
+                  <linearGradient id="assistant-greeting-rim" x1="0" y1="0" x2="0.7" y2="1">
+                    <stop stop-color="white" stop-opacity=".96"/>
+                    <stop offset=".6" stop-color="white" stop-opacity=".39"/>
+                    <stop offset="1" stop-color="white" stop-opacity=".77"/>
+                  </linearGradient>
+                </defs>
+                <path class="assistant-greeting-outline" fill="url(#assistant-greeting-fill)" stroke="url(#assistant-greeting-rim)" stroke-width="1.2"/>
+                <path d="M8.3 10.1c2.2-3.6 5.5-5.4 9.7-5.4h8.1" fill="none" stroke="white" stroke-opacity=".55" stroke-width="1.15"/>
+              </svg>
+              <span class="assistant-greeting-copy"></span>
+            </div>
+            <span id="assistant-greeting-status" class="chat-visually-hidden" role="status"></span>
+          </div>
+          <button type="button" id="assistant-lead" class="assistant-portrait assistant-lead" aria-label="播放主角色动作" aria-describedby="assistant-greeting-status"></button>
+          <div id="assistant-team" class="assistant-team" role="group" aria-label="切换数字员工"></div>
+          <h2 class="assistant-characters-title"><span class="migo-wordmark">MiGo</span> AI 数字员工</h2>
+          <p class="assistant-thinking hint" id="assistant-thinking" hidden><span aria-hidden="true"></span>思考中</p>
+        </div>
+        <div class="assistant-shortcut-section">
+          <h2>快捷入口</h2>
+          <div class="assistant-shortcuts">
+            <button type="button" class="quiet" data-chat-question="我还有几天年假？"><svg aria-hidden="true"><use href="#i-calendar"/></svg>我的年假</button>
+            <button type="button" class="quiet" data-chat-question="我该怎么提交报销申请？"><svg aria-hidden="true"><use href="#i-policy"/></svg>报销怎么办</button>
+            <button type="button" class="quiet" data-chat-question="新人入职指南有哪些内容？"><svg aria-hidden="true"><use href="#i-policy"/></svg>新人入职指南</button>
+            <button type="button" class="quiet" data-chat-question="请假和考勤有哪些规定？"><svg aria-hidden="true"><use href="#i-calendar"/></svg>请假与考勤</button>
+            <button class="quiet" data-chat-question="如何申请系统权限？">申请系统权限</button>
+          </div>
+        </div>
+      </aside>
+      <div id="assistant-chat-slot">
+        <header id="assistant-titlebar" class="assistant-chat-toolbar">
+          <div id="assistant-chat-heading"><p class="hint">公司制度 · 入职指引 · 员工服务</p></div>
+          <div class="assistant-chat-actions">
+            <div id="assistant-history-dropdown" class="assistant-history-dropdown"></div>
+          </div>
+        </header>
+      </div>
+    </main>
+  </template>
+  <template id="standalone-assistant-split-welcome">
+    <h2><span id="assistant-welcome-name"></span>，你好 👋</h2>
+    <p>今天有什么可以帮你？可以直接问我，也可以从下面的话题开始。</p>
+    <div class="chat-examples" aria-label="推荐话题">
+      <button class="secondary" type="button" data-chat-question="报销需要哪些材料？">报销需要哪些材料？</button>
+      <button class="secondary" type="button" data-chat-question="新人第一天要做什么？">新人第一天要做什么？</button>
+    </div>
+  </template><script src="assets/migo-portrait-rig.js"></script><script src="assets/migo-portrait-motion.js"></script><script src="standalone-assistant.js"></script><script src="demo.js"></script></body></html>
