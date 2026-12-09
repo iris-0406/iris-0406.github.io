@@ -176,3 +176,8 @@
   .assistant-site .case-role a { font-size: .75rem; }
   .site-hero-description { max-width: 20rem; }
 }
+
+#scenarios .role-office > .case-stage { background: radial-gradient(ellipse at 65% 67%,#ffd7ea,transparent 68%),linear-gradient(145deg,#fffffff7,#f7e5f2); }
+#scenarios .role-hr > .case-stage { background: radial-gradient(ellipse at 65% 67%,#ffecad,transparent 68%),linear-gradient(145deg,#fffffff7,#fdf0d6); }
+#scenarios .role-product > .case-stage { background: radial-gradient(ellipse at 65% 67%,#a7e3ff,transparent 68%),linear-gradient(145deg,#fffffff7,#d7eaff); }
+#scenarios .role-system > .case-stage { background: radial-gradient(ellipse at 65% 67%,#ddc9ff,transparent 68%),linear-gradient(145deg,#fffffff7,#eee6fc); }
