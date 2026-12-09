@@ -25,11 +25,15 @@ const scenarios = {
     source: "《休假管理办法》· 年假申请",
     excerpt: "示例企业的试用期员工适用同一申请流程，年假按系统记录的可用余额审批。",
   },
+  attendance: {
+    question: "请假由谁审批？提前返岗后如何更正考勤记录？",
+    answer: "请假审批：这次示例问答的依据不足，具体审批人请向 HR 确认。考勤更正：提前返岗时，应在当天申请销假。负责人确认后，按实际返岗时间更正考勤。",
+    source: "《示例请假制度》· 办理流程与时限",
+    excerpt: "提前返岗应当日申请销假，负责人确认后按实际时间更正。",
+  },
   system: {
     question: "如何申请系统权限？",
-    answer: "在「服务台 → 权限申请」选择系统、填写用途和使用期限，再提交给对应负责人审批。如果你找不到所需系统，可以联系 IT 服务台。",
-    source: "《系统权限申请指引》· 访问权限",
-    excerpt: "申请单须注明目标系统、权限用途和所需期限，经负责人审批后由系统管理员配置。",
+    answer: "当前示例资料不足，暂时无法确认系统权限的申请入口、材料或审批人。请向 IT 服务台核对。",
   },
   office: {
     question: "出差打车怎么报销？",
@@ -52,10 +56,10 @@ function initEmployeeChat(_,employee,{onWelcome}){
  function ask(q){
   if(!q)return;
   reset(false);
-  const key=[[/报销|打车|差旅/,'office'],[/试用|考勤|请假/,'hr'],[/入职|新人/,'onboarding'],[/年假/,'balance'],[/权限|账号/,'system'],[/资料|产品/,'product']].find(([r])=>r.test(q))?.[1];
+  const key=[[/报销|打车|差旅/,'office'],[/试用/,'hr'],[/考勤|请假|销假|返岗/,'attendance'],[/入职|新人/,'onboarding'],[/年假/,'balance'],[/权限|账号/,'system'],[/资料|产品/,'product']].find(([r])=>r.test(q))?.[1];
   const item=scenarios[key],a=document.createElement('div'),b=document.createElement('div');
-  a.className='preview-msg preview-question';a.textContent=q;b.className='preview-msg';b.textContent=item?.answer||'当前仅演示年假、试用期、报销、入职、权限和产品资料相关问题。';
-  if(item){let det=document.createElement('details'),sum=document.createElement('summary');sum.textContent=item.source;det.append(sum,item.excerpt);b.append(det)}
+  a.className='preview-msg preview-question';a.textContent=q;b.className='preview-msg';b.textContent=item?.answer||'当前仅演示年假、试用期、请假与考勤、报销、入职、权限和产品资料相关问题。';
+  if(item?.source){let det=document.createElement('details'),sum=document.createElement('summary');sum.textContent=item.source;det.append(sum,item.excerpt);b.append(det)}
   msgs.append(a,b);b.scrollIntoView({block:'nearest'});
  }
  document.addEventListener('click',e=>{const v=e.target.closest('[data-chat-question]');if(v)ask(v.dataset.chatQuestion)});
